@@ -23,6 +23,7 @@ object SettingsRepository {
     private const val KEY_LOW_ALERT_LEVEL = "low_alert_level"
     private const val KEY_DUAL_CELL = "dual_cell"
     private const val KEY_THEME = "theme"
+    private const val KEY_SYSTEM_COLORS = "system_colors"
     private const val KEY_FAHRENHEIT = "fahrenheit"
     private const val KEY_PREDICTIVE_BACK = "predictive_back"
     private const val KEY_PERSISTENT_NOTIFICATION = "persistent_notification"
@@ -52,6 +53,10 @@ object SettingsRepository {
     private val _themeMode = MutableStateFlow(THEME_SYSTEM)
     val themeMode: StateFlow<Int> = _themeMode.asStateFlow()
 
+    private val _useSystemColors = MutableStateFlow(false)
+    /** Whether the app takes its colors from the system (Android 12+). Off by default: the app uses its own palette. */
+    val useSystemColors: StateFlow<Boolean> = _useSystemColors.asStateFlow()
+
     private val _useFahrenheit = MutableStateFlow(false)
     val useFahrenheit: StateFlow<Boolean> = _useFahrenheit.asStateFlow()
 
@@ -76,6 +81,7 @@ object SettingsRepository {
         _lowAlertLevel.value = p.getInt(KEY_LOW_ALERT_LEVEL, DEFAULT_LOW_ALERT_LEVEL)
         _dualCellBattery.value = p.getBoolean(KEY_DUAL_CELL, false)
         _themeMode.value = p.getInt(KEY_THEME, THEME_SYSTEM)
+        _useSystemColors.value = p.getBoolean(KEY_SYSTEM_COLORS, false)
         _useFahrenheit.value = p.getBoolean(KEY_FAHRENHEIT, false)
         _predictiveBack.value = p.getBoolean(KEY_PREDICTIVE_BACK, true)
         _persistentNotification.value = p.getBoolean(KEY_PERSISTENT_NOTIFICATION, true)
@@ -159,6 +165,11 @@ object SettingsRepository {
     fun setThemeMode(value: Int) {
         _themeMode.value = value
         edit { putInt(KEY_THEME, value) }
+    }
+
+    fun setUseSystemColors(value: Boolean) {
+        _useSystemColors.value = value
+        edit { putBoolean(KEY_SYSTEM_COLORS, value) }
     }
 
     fun setUseFahrenheit(value: Boolean) {

@@ -165,6 +165,7 @@ object DataExport {
         w.name("dualCellBattery").value(SettingsRepository.dualCellBattery.value)
         w.name("fahrenheit").value(SettingsRepository.useFahrenheit.value)
         w.name("themeMode").value(SettingsRepository.themeMode.value)
+        w.name("useSystemColors").value(SettingsRepository.useSystemColors.value)
         w.name("persistentNotification").value(SettingsRepository.persistentNotification.value)
         w.name("batteryOptimizationIgnored").value(DeviceInfo.isIgnoringBatteryOptimizations(context))
         w.name("predictiveBack").value(SettingsRepository.predictiveBack.value)

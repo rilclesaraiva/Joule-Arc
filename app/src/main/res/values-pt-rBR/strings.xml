@@ -305,6 +305,8 @@
     <string name="export_started">Exportando…</string>
     <string name="export_done">Dados exportados</string>
     <string name="export_failed">Não foi possível exportar</string>
+    <string name="settings_system_colors">Usar cores do sistema</string>
+    <string name="settings_system_colors_sub">Pega as cores do seu papel de parede (Android 12 ou mais novo). Desligado: o app usa a própria paleta azul, a do ícone</string>
     <string name="settings_predictive">Gesto de voltar preditivo</string>
     <string name="settings_predictive_sub">Mostra uma prévia da página enquanto você desliza para voltar</string>
     <string name="meaning_voltage_high_unplugged">Tensão alta para uma bateria sem carregador. É normal logo depois de desconectar de uma carga cheia e cai com o uso.</string>

@@ -1,6 +1,11 @@
 # Changelog
 
 ## [Unreleased]
+### Added
+- A "Use system colors" setting (Settings > Appearance, Android 12 and newer), off by default.
+
+### Changed
+- The app now has its own color palette, taken from the launcher icon (deep blue, cyan and ice white), in the light, dark and AMOLED themes. Before, it always followed the wallpaper colors; that is now the "Use system colors" option. The home screen widget always uses the app's colors.
 
 ## [0.2.0] - 2026-11-13
 ### Added

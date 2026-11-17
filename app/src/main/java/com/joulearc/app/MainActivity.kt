@@ -136,6 +136,7 @@ class MainActivity : ComponentActivity() {
         // The app's own recomposer: animations ignore the system animation scale.
         setContent(parent = appRecomposer()) {
             val themeMode by SettingsRepository.themeMode.collectAsStateWithLifecycle()
+            val useSystemColors by SettingsRepository.useSystemColors.collectAsStateWithLifecycle()
             // Starts the monitor, and again whenever the persistent notification is switched.
             val persistentNotification by SettingsRepository.persistentNotification.collectAsStateWithLifecycle()
             LaunchedEffect(persistentNotification) { MonitorService.start(this@MainActivity) }
@@ -147,7 +148,7 @@ class MainActivity : ComponentActivity() {
                     navigationBarStyle = if (dark) SystemBarStyle.dark(transparent) else SystemBarStyle.light(transparent, transparent),
                 )
             }
-            JouleArcTheme(themeMode) {
+            JouleArcTheme(themeMode, useSystemColors) {
                 AppContent(hasNotificationPermission = ::hasNotificationPermission)
             }
         }

@@ -75,6 +75,7 @@ fun SettingsScreen(
     val dualCell by SettingsRepository.dualCellBattery.collectAsStateWithLifecycle()
     val fahrenheit by SettingsRepository.useFahrenheit.collectAsStateWithLifecycle()
     val themeMode by SettingsRepository.themeMode.collectAsStateWithLifecycle()
+    val useSystemColors by SettingsRepository.useSystemColors.collectAsStateWithLifecycle()
     val predictiveBack by SettingsRepository.predictiveBack.collectAsStateWithLifecycle()
     val persistentOn by SettingsRepository.persistentNotification.collectAsStateWithLifecycle()
 
@@ -117,6 +118,18 @@ fun SettingsScreen(
                             ),
                             selected = themeMode,
                             onSelect = SettingsRepository::setThemeMode,
+                        )
+                    }
+                }
+                // Dynamic color exists only on Android 12+; before that the app's own palette is the only one.
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    add {
+                        SwitchRow(
+                            icon = R.drawable.ic_palette,
+                            title = stringResource(R.string.settings_system_colors),
+                            subtitle = stringResource(R.string.settings_system_colors_sub),
+                            checked = useSystemColors,
+                            onChange = SettingsRepository::setUseSystemColors,
                         )
                     }
                 }
