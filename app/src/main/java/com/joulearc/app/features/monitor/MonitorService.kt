@@ -29,12 +29,15 @@ import com.joulearc.app.data.DeviceInfo
 import com.joulearc.app.data.LevelHistoryRepository
 import com.joulearc.app.data.PowerSource
 import com.joulearc.app.data.PowerState
+import com.joulearc.app.data.ServiceDiagnostics
 import com.joulearc.app.data.SessionRepository
 import com.joulearc.app.data.SettingsRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -52,6 +55,7 @@ class MonitorService : Service() {
     private val estimator = ChargeEstimator()
     private val alerts = AlertTracker()
     private var started = false
+    private var isStopping = false
     private var foreground = false
     private var sawUi = false
     private val createdMs = System.currentTimeMillis()
@@ -71,13 +75,18 @@ class MonitorService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         createChannels()
         SettingsRepository.init(this)
+        // The notification comes first: Android gives a foreground service only a few seconds to show
+        // it, and loading the saved files below can be slow on a cold start. It must be called again
+        // on every start, since each start was requested as a foreground one.
+        if (SettingsRepository.persistentNotification.value) foreground = false
+        applyNotificationSetting(lastSnapshot)
+        if (isStopping) return START_NOT_STICKY
+        ServiceDiagnostics.record(this, if (intent == null) "restart" else "start", "foreground=$foreground")
         SessionRepository.init(this)
         LevelHistoryRepository.init(this)
         DeviceInfo.readSystemAdjustedCapacity(this)?.let { SettingsRepository.logSystemCapacity(it, System.currentTimeMillis()) }
         val reader = BatteryReader(this)
         val first = reader.read()
-        // Started as a foreground service, so it must call startForeground again on every start.
-        if (SettingsRepository.persistentNotification.value) foreground = false
         applyNotificationSetting(first)
         if (!started) {
             started = true
@@ -98,7 +107,17 @@ class MonitorService : Service() {
             }
             scope.launch {
                 while (isActive) {
-                    sampleOnce(reader)
+                    // A failure in one sample must not take the whole process down: it is logged and
+                    // the monitor tries again shortly.
+                    try {
+                        sampleOnce(reader)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        ServiceDiagnostics.record(this@MonitorService, "error", "${e.javaClass.simpleName}: ${e.message}")
+                        delay(ERROR_RETRY_MS)
+                        continue
+                    }
                     if (shouldStopQuietly()) {
                         stopSelf()
                         break
@@ -117,13 +136,22 @@ class MonitorService : Service() {
     private fun applyNotificationSetting(snapshot: BatterySnapshot?) {
         val on = SettingsRepository.persistentNotification.value
         if (on && !foreground) {
-            ServiceCompat.startForeground(
-                this,
-                NOTIFICATION_ID,
-                buildNotification(notificationTitle(snapshot), notificationText(snapshot)),
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
-                    ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0,
-            )
+            try {
+                ServiceCompat.startForeground(
+                    this,
+                    NOTIFICATION_ID,
+                    buildNotification(notificationTitle(snapshot), notificationText(snapshot)),
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+                        ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0,
+                )
+            } catch (e: Exception) {
+                // Android refused (for example a start from the background it does not allow). Better to
+                // stop quietly than to crash; the next time the app opens, the monitor starts again.
+                ServiceDiagnostics.record(this, "foreground-failed", "${e.javaClass.simpleName}: ${e.message}")
+                isStopping = true
+                stopSelf()
+                return
+            }
             foreground = true
             lastNotifyText = null
         } else if (!on && foreground) {
@@ -134,6 +162,7 @@ class MonitorService : Service() {
     }
 
     override fun onDestroy() {
+        ServiceDiagnostics.record(this, "destroy", "foreground=$foreground")
         if (started) {
             unregisterReceiver(wakeReceiver)
             started = false
@@ -287,6 +316,7 @@ class MonitorService : Service() {
         private const val IDLE_INTERVAL_MS = 30_000L
         private const val NOTIFY_MIN_INTERVAL_MS = 1_000L
         private const val QUIET_START_GRACE_MS = 10_000L
+        private const val ERROR_RETRY_MS = 5_000L
         private const val WIDGET_SCREEN_ON_INTERVAL_MS = 2_000L
         private const val WIDGET_FAST_INTERVAL_MS = 10_000L
         private const val WIDGET_SLOW_INTERVAL_MS = 60_000L

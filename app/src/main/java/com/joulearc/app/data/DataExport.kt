@@ -40,6 +40,7 @@ object DataExport {
         device(w)
         battery(w, context, input)
         settings(w, context)
+        diagnostics(w, context)
         val samples = LevelHistoryRepository.samples.value
         levelHistory(w, samples)
         sessions(w)
@@ -68,6 +69,7 @@ object DataExport {
             "Level history is kept for 14 days (from the first sample, see levelHistory.firstSampleMs); only the 30 newest charging sessions keep their curve. Samples saved by older versions have no current, voltage or temperature.",
             "Each app window has requested bounds (fromMs/toMs). Usage times cover the whole window when Android still has the events (it keeps them for a few days). The drained percentage, drainedMah, screen times and the estimated shares cover only the part with level history (historyFromMs); partialHistory says when that is less than the window.",
             "levelHistory.gaps lists the stretches over 30 minutes without level samples (the monitor was not running, for example stopped by the system); settings.batteryOptimizationIgnored says whether the app is exempt from battery restrictions. A window with noLevelData true has no drain data (not zero drain); a drop that happened across a gap is counted in the window where it was seen.",
+            "serviceStarts is the monitor service's own log (kinds: start, restart = started again by the system, destroy, error, foreground-failed), last 60 events; processExits is what Android recorded about why earlier processes of the app ended (reason, status, importance, description), newest first, from Android 11.",
             "capacity.referenceCapacityMah (the system value, used for healthPercent) is what the system reports through getBatteryCapacity; manufacturerMah is the rated figure the manufacturer advertises; systemAdjustedLog lists each distinct value with the time it was first seen: one entry means the value never changed (a fixed setting), several mean it follows the battery.",
             "currentUnit is the unit the device reports CURRENT_NOW in; the app converts everything to mA.",
         ).forEach { w.value(it) }
@@ -178,6 +180,30 @@ object DataExport {
         w.name("level").value(SettingsRepository.lowAlertLevel.value)
         w.endObject()
         w.endObject()
+    }
+
+    /** How the monitor service started and stopped, and why Android ended earlier processes of the app. */
+    private fun diagnostics(w: JsonWriter, context: Context) {
+        w.name("serviceStarts").beginArray()
+        ServiceDiagnostics.events(context).forEach {
+            w.beginObject()
+            w.name("timeMs").value(it.timeMs)
+            w.name("kind").value(it.kind)
+            w.field("detail", it.detail.ifEmpty { null })
+            w.endObject()
+        }
+        w.endArray()
+        w.name("processExits").beginArray()
+        ServiceDiagnostics.processExits(context).forEach {
+            w.beginObject()
+            w.name("timeMs").value(it.timeMs)
+            w.name("reason").value(it.reason)
+            w.name("status").value(it.status)
+            w.name("importance").value(it.importance)
+            w.field("description", it.description)
+            w.endObject()
+        }
+        w.endArray()
     }
 
     private fun levelHistory(w: JsonWriter, samples: List<LevelSample>) {
