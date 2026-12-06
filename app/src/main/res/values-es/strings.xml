@@ -233,6 +233,12 @@
     <string name="settings_charge_alert_sub">Te recuerda desconectar al %1$d%%</string>
     <string name="settings_low_alert">Recordatorio de batería baja</string>
     <string name="settings_low_alert_sub">Te recuerda cargar al %1$d%%</string>
+    <string name="settings_motorola">Motorola: ¿el monitor se detiene?</string>
+    <string name="settings_motorola_sub">Device Care puede cerrar apps cada hora. Mira cómo evitarlo</string>
+    <string name="motorola_tip_intro">En algunos teléfonos Motorola, la app Device Care (com.motorola.batterycare) cierra apps cada hora en punto, según se ha reportado, incluso con la batería sin restricciones. Si la notificación persistente desaparece sola, prueba desactivar Device Care: Ajustes > Apps > Device Care > Desactivar, si ese botón está disponible.\n\nSi no lo está, un computador con ADB puede desactivarla solo para tu usuario (se puede volver a activar):</string>
+    <string name="motorola_tip_commands">adb shell pm disable-user --user 0 com.motorola.batterycare\n\nPara deshacer:\nadb shell pm enable com.motorola.batterycare</string>
+    <string name="motorola_tip_note">Esto viene de reportes de otros usuarios y del propio teléfono Motorola del desarrollador, donde resolvió el problema. Puede no aplicarse a tu modelo, y desactivar Device Care puede ocultar algunas opciones de batería de Motorola. Joule Arc no cambia nada por sí solo.</string>
+    <string name="dialog_close">Cerrar</string>
     <string name="settings_protection">Protección de la app</string>
     <string name="settings_protection_sub">Permite que Joule Arc funcione sin restricciones de batería para que el monitoreo y los recordatorios sigan funcionando</string>
     <string name="settings_protection_on">Ya funciona sin restricciones de batería</string>

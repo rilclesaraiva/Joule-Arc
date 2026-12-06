@@ -29,6 +29,8 @@ object DeviceInfo {
     val androidVersion: String get() = Build.VERSION.RELEASE ?: ""
     val manufacturer: String get() = Build.MANUFACTURER ?: ""
     val model: String get() = Build.MODEL ?: ""
+    /** Motorola phones, where the Device Care app has been reported to close apps every hour. */
+    val isMotorola: Boolean get() = manufacturer.equals("motorola", ignoreCase = true) || brand.equals("motorola", ignoreCase = true)
     val apiLevel: Int get() = Build.VERSION.SDK_INT
     val securityPatch: String get() = Build.VERSION.SECURITY_PATCH ?: ""
     val deviceCode: String get() = Build.DEVICE ?: ""

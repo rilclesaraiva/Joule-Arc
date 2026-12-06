@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
@@ -34,6 +36,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -89,6 +92,20 @@ fun SettingsScreen(
     val latest by GitHubUpdatesRepository.latest.collectAsStateWithLifecycle()
     val snoozeUntil by GitHubUpdatesRepository.snoozeUntilMs.collectAsStateWithLifecycle()
     var showAlerts by remember { mutableStateOf(false) }
+    var showMotorola by remember { mutableStateOf(false) }
+    // Only on Motorola phones; everywhere else the row does not exist.
+    val motorolaRows: List<@Composable () -> Unit> = if (DeviceInfo.isMotorola) {
+        listOf({
+            ClickRow(
+                icon = R.drawable.ic_warning,
+                title = stringResource(R.string.settings_motorola),
+                subtitle = stringResource(R.string.settings_motorola_sub),
+                onClick = { showMotorola = true },
+            )
+        })
+    } else {
+        emptyList()
+    }
     LaunchedEffect(Unit) { GitHubUpdatesRepository.clearManualResult() }
     val confirmReset = rememberDoubleTapConfirm {
         SettingsRepository.resetRecorded()
@@ -179,7 +196,7 @@ fun SettingsScreen(
 
         GroupLabel(stringResource(R.string.settings_cat_alerts))
         RowGroup(
-            listOf(
+            listOf<@Composable () -> Unit>(
                 {
                     SwitchRow(
                         icon = R.drawable.ic_clock,
@@ -237,7 +254,7 @@ fun SettingsScreen(
                         onClick = { open(context, Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) },
                     )
                 },
-            ),
+            ) + motorolaRows,
         )
 
         GroupLabel(stringResource(R.string.settings_cat_data))
@@ -305,6 +322,7 @@ fun SettingsScreen(
 
         GroupLabel(stringResource(R.string.about_section))
         if (showAlerts) UpdateAlertsDialog { showAlerts = false }
+        if (showMotorola) MotorolaTipDialog { showMotorola = false }
         RowGroup(
             listOf {
                 ClickRow(
@@ -420,6 +438,31 @@ internal fun sendReport(context: Context) {
         putExtra(Intent.EXTRA_TEXT, body)
     }
     open(context, intent)
+}
+
+/** What is known about Motorola's Device Care closing apps every hour, and how to turn it off. */
+@Composable
+private fun MotorolaTipDialog(onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.settings_motorola)) },
+        text = {
+            // Selectable so the commands can be copied.
+            SelectionContainer {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    Text(stringResource(R.string.motorola_tip_intro))
+                    Text(
+                        stringResource(R.string.motorola_tip_commands),
+                        fontFamily = FontFamily.Monospace,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(vertical = 12.dp),
+                    )
+                    Text(stringResource(R.string.motorola_tip_note))
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.dialog_close)) } },
+    )
 }
 
 @Composable

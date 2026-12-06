@@ -3,6 +3,7 @@
 ## [Unreleased]
 ### Added
 - A "Use system colors" setting (Settings > Appearance, Android 12 and newer), off by default.
+- On Motorola phones only, a "Motorola: monitor stops?" row in Settings > Notifications and reminders explains that the Device Care app has been reported to close apps every hour on the hour, and how to disable it. The row is not shown on other phones.
 - A short log of the monitor service (starts, restarts by Android, stops, errors) and the reasons Android recorded for earlier stops of the app, saved only on the device and listed in the export (`serviceStarts`, `processExits`), to find out why the monitor stops in the background.
 
 ### Changed
