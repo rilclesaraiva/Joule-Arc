@@ -17,7 +17,7 @@ Smart battery and charging monitor for Android. It keeps watching the charging s
 - The persistent notification can be turned off in Settings; then monitoring (history, reminders, tile and widget) only runs while the app is open.
 - New version notice (checks GitHub releases, with snooze, skip and a manual check in Settings) and the developer's picture in About.
 - Quick Settings tile, home screen widget and a persistent notification.
-- Material 3 Expressive interface with its own blue palette taken from the app icon (an optional "Use system colors" setting, off by default, follows your wallpaper on Android 12+), light, dark and AMOLED themes, English, Spanish and Portuguese (the language follows Android: choose it in the system settings for the app on Android 13+, or the system language).
+- Material 3 Expressive interface with its own cyan palette taken from the app icon (an optional "Use system colors" setting, off by default, follows your wallpaper on Android 12+), light, dark and AMOLED themes, English, Spanish and Portuguese (the language follows Android: choose it in the system settings for the app on Android 13+, or the system language).
 
 ## Privacy and permissions
 
