@@ -18,13 +18,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.text.style.TextAlign
 import com.joulearc.app.data.updates.GitHubUpdatesRepository
 import com.joulearc.app.data.updates.ManualCheckResult
 import androidx.compose.material3.Icon
@@ -47,7 +43,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.joulearc.app.R
+import com.joulearc.app.core.ExpandableRow
 import com.joulearc.app.core.GroupLabel
+import com.joulearc.app.core.RadioOptionRow
 import com.joulearc.app.core.PageTitle
 import com.joulearc.app.core.PillToggle
 import com.joulearc.app.core.RowGroup
@@ -91,17 +89,29 @@ fun SettingsScreen(
     val manual by GitHubUpdatesRepository.manualResult.collectAsStateWithLifecycle()
     val latest by GitHubUpdatesRepository.latest.collectAsStateWithLifecycle()
     val snoozeUntil by GitHubUpdatesRepository.snoozeUntilMs.collectAsStateWithLifecycle()
-    var showAlerts by remember { mutableStateOf(false) }
-    var showMotorola by remember { mutableStateOf(false) }
+    val snoozeDays by GitHubUpdatesRepository.snoozeDays.collectAsStateWithLifecycle()
     // Only on Motorola phones; everywhere else the row does not exist.
     val motorolaRows: List<@Composable () -> Unit> = if (DeviceInfo.isMotorola) {
         listOf({
-            ClickRow(
+            ExpandableRow(
                 icon = R.drawable.ic_warning,
                 title = stringResource(R.string.settings_motorola),
-                subtitle = stringResource(R.string.settings_motorola_sub),
-                onClick = { showMotorola = true },
-            )
+                summary = stringResource(R.string.settings_motorola_sub),
+            ) {
+                // Selectable so the commands can be copied.
+                SelectionContainer {
+                    Column(Modifier.padding(start = 24.dp, end = 24.dp, bottom = 20.dp)) {
+                        Text(stringResource(R.string.motorola_tip_intro), style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            stringResource(R.string.motorola_tip_commands),
+                            fontFamily = FontFamily.Monospace,
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(vertical = 12.dp),
+                        )
+                        Text(stringResource(R.string.motorola_tip_note), style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            }
         })
     } else {
         emptyList()
@@ -302,10 +312,11 @@ fun SettingsScreen(
                     )
                 },
                 {
-                    ClickRow(
+                    val snoozed = snoozeUntil > System.currentTimeMillis()
+                    ExpandableRow(
                         icon = R.drawable.ic_notifications_off,
                         title = stringResource(R.string.update_alerts),
-                        subtitle = if (snoozeUntil > System.currentTimeMillis()) {
+                        summary = if (snoozed) {
                             stringResource(
                                 R.string.update_alerts_snoozed,
                                 java.text.DateFormat.getDateInstance(java.text.DateFormat.SHORT).format(java.util.Date(snoozeUntil)),
@@ -313,16 +324,21 @@ fun SettingsScreen(
                         } else {
                             stringResource(R.string.update_alerts_on)
                         },
-                        onClick = { showAlerts = true },
-                        chevron = false,
-                    )
+                    ) {
+                        val chosen = if (snoozed) snoozeDays else 0
+                        listOf(
+                            R.string.update_alerts_normal to 0,
+                            R.string.update_snooze_week to 7,
+                            R.string.update_snooze_month to 30,
+                        ).forEach { (label, days) ->
+                            RadioOptionRow(stringResource(label), selected = chosen == days) { GitHubUpdatesRepository.snooze(days) }
+                        }
+                    }
                 },
             ),
         )
 
         GroupLabel(stringResource(R.string.about_section))
-        if (showAlerts) UpdateAlertsDialog { showAlerts = false }
-        if (showMotorola) MotorolaTipDialog { showMotorola = false }
         RowGroup(
             listOf {
                 ClickRow(
@@ -440,49 +456,3 @@ internal fun sendReport(context: Context) {
     open(context, intent)
 }
 
-/** What is known about Motorola's Device Care closing apps every hour, and how to turn it off. */
-@Composable
-private fun MotorolaTipDialog(onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.settings_motorola)) },
-        text = {
-            // Selectable so the commands can be copied.
-            SelectionContainer {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
-                    Text(stringResource(R.string.motorola_tip_intro))
-                    Text(
-                        stringResource(R.string.motorola_tip_commands),
-                        fontFamily = FontFamily.Monospace,
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.padding(vertical = 12.dp),
-                    )
-                    Text(stringResource(R.string.motorola_tip_note))
-                }
-            }
-        },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.dialog_close)) } },
-    )
-}
-
-@Composable
-private fun UpdateAlertsDialog(onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.update_alerts)) },
-        text = {
-            Column {
-                listOf(
-                    R.string.update_alerts_normal to 0,
-                    R.string.update_snooze_week to 7,
-                    R.string.update_snooze_month to 30,
-                ).forEach { (label, days) ->
-                    TextButton(onClick = { GitHubUpdatesRepository.snooze(days); onDismiss() }) {
-                        Text(stringResource(label), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start)
-                    }
-                }
-            }
-        },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.update_dialog_cancel)) } },
-    )
-}

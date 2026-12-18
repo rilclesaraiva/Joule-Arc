@@ -33,6 +33,7 @@ object GitHubUpdatesRepository {
     private const val KEY_BODY = "body"
     private const val KEY_LAST_CHECK = "last_check"
     private const val KEY_SNOOZE_UNTIL = "snooze_until"
+    private const val KEY_SNOOZE_DAYS = "snooze_days"
     private const val KEY_SKIPPED = "skipped_version"
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -60,6 +61,10 @@ object GitHubUpdatesRepository {
     private val _snoozeUntilMs = MutableStateFlow(0L)
     val snoozeUntilMs: StateFlow<Long> = _snoozeUntilMs.asStateFlow()
 
+    /** The snooze the user picked (0 = notify normally, 7 or 30 days); only meaningful while [snoozeUntilMs] is in the future. */
+    private val _snoozeDays = MutableStateFlow(0)
+    val snoozeDays: StateFlow<Int> = _snoozeDays.asStateFlow()
+
     val installed: String get() = installedVersion
 
     fun init(context: Context) {
@@ -69,6 +74,7 @@ object GitHubUpdatesRepository {
         installedVersion = DeviceInfo.appVersion(app)
         userAgent = "JouleArc/$installedVersion"
         _snoozeUntilMs.value = prefs.getLong(KEY_SNOOZE_UNTIL, 0L)
+        _snoozeDays.value = prefs.getInt(KEY_SNOOZE_DAYS, 0)
         // A version found earlier is offered at once, before any new check finishes.
         _latest.value = cachedBody()?.let(::newerThanInstalled)
         refreshPrompt()
@@ -100,8 +106,9 @@ object GitHubUpdatesRepository {
 
     fun snooze(days: Int) {
         val until = if (days <= 0) 0L else System.currentTimeMillis() + days * 24L * 3_600_000L
-        prefs.edit().putLong(KEY_SNOOZE_UNTIL, until).apply()
+        prefs.edit().putLong(KEY_SNOOZE_UNTIL, until).putInt(KEY_SNOOZE_DAYS, days.coerceAtLeast(0)).apply()
         _snoozeUntilMs.value = until
+        _snoozeDays.value = days.coerceAtLeast(0)
         refreshPrompt()
     }
 

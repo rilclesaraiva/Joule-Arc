@@ -7,6 +7,7 @@
 - A short log of the monitor service (starts, restarts by Android, stops, errors) and the reasons Android recorded for earlier stops of the app, saved only on the device and listed in the export (`serviceStarts`, `processExits`), to find out why the monitor stops in the background.
 
 ### Changed
+- Small panels in Settings (update alerts, the Motorola tip) now open and close on the page itself, with the current choice marked, instead of a dialog in the middle of the screen.
 - The monitor now shows its notification as soon as it starts, before loading the saved history, so it no longer appears late when you open the app (or fails to appear in time on a slow start). If Android refuses to start it in the foreground, or one sample fails, it no longer takes the whole app down: it stops quietly or tries again in 5 seconds.
 - The app now has its own color palette, taken from the launcher icon (deep blue, cyan and ice white), in the light, dark and AMOLED themes. Before, it always followed the wallpaper colors; that is now the "Use system colors" option. The home screen widget always uses the app's colors.
 

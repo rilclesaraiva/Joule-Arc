@@ -35,6 +35,7 @@ Detalhes e decisões em [`ARCHITECTURE.md`](ARCHITECTURE.md): **ler antes de mex
 ## Regras de estrutura
 - Toda página que abre outra guarda a própria rolagem em `MainActivity` (`ScrollState`/`LazyListState` com `rememberSaveable`, como `homeScroll`, `usageList`, `historyList`, `settingsScroll`) e a recebe por parâmetro, para voltar ao mesmo ponto. Página nova que abre outra já nasce assim; revisar ao criar qualquer página. Vale também para o que mais deve ser lembrado ao voltar (aba, filtro, seleção).
 - Configuração nova entra sozinha na categoria a que pertence em `SettingsScreen` e se organiza ali dentro; só cria categoria nova se nenhuma servir. Vale também para as existentes: nada solto fora de categoria. Texto da categoria nos três idiomas.
+- Painel pequeno (escolher uma opção, mostrar uma dica, confirmar) **nunca** é `AlertDialog`/`Dialog` no meio da tela. Ou abre e fecha na própria página (`ExpandableRow` + `RadioOptionRow` em `core/ExpandPanel.kt`, no estilo do `BoomSettingsPanel` do BoomListener: nasce fechado, mostra o título e o que está escolhido, o estado não é guardado), ou é um painel emergente de baixo (`ModalBottomSheet`, como `ReadingSheet`). Vale para todo painel novo e para os existentes.
 - Feature não importa outra feature; o compartilhado sobe para core/data.
 - Navegação entre features passa pela entrada (rotas registradas lá).
 - Banco, APIs e arquivos só via data. Core sem regra de negócio.

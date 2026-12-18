@@ -238,7 +238,6 @@
     <string name="motorola_tip_intro">On some Motorola phones, the Device Care app (com.motorola.batterycare) has been reported to close apps every hour on the hour, even with the battery set to unrestricted. If the persistent notification disappears on its own, try disabling Device Care: Settings > Apps > Device Care > Disable, if that button is available.\n\nIf it is not, a computer with ADB can disable it for your user only (it can be turned back on):</string>
     <string name="motorola_tip_commands">adb shell pm disable-user --user 0 com.motorola.batterycare\n\nTo undo:\nadb shell pm enable com.motorola.batterycare</string>
     <string name="motorola_tip_note">This comes from other users\u2019 reports and from the developer\u2019s own Motorola phone, where it solved the problem. It may not apply to your model, and disabling Device Care can hide some of Motorola\u2019s battery options. Joule Arc changes nothing on its own.</string>
-    <string name="dialog_close">Close</string>
     <string name="settings_protection">App protection</string>
     <string name="settings_protection_sub">Allow Joule Arc to run without battery restrictions so monitoring and reminders keep working</string>
     <string name="settings_protection_on">Already running without battery restrictions</string>
@@ -303,7 +302,6 @@
     <string name="update_alerts_on">On: a notice appears when a new version is out</string>
     <string name="update_alerts_snoozed">Paused until %1$s</string>
     <string name="update_alerts_normal">Notify normally</string>
-    <string name="update_dialog_cancel">Cancel</string>
     <string name="settings_persistent">Persistent notification</string>
     <string name="settings_persistent_sub">Shows the monitor in the notification shade and keeps it running in the background. If you turn it off, the notification disappears and monitoring, history, reminders, tile and widget only work while the app is open.</string>
     <string name="settings_export">Export data</string>

@@ -238,7 +238,6 @@
     <string name="motorola_tip_intro">Em alguns celulares Motorola, o app Device Care (com.motorola.batterycare) foi relatado fechando apps a cada hora cheia, mesmo com a bateria sem restrição. Se a notificação fixa some sozinha, tente desativar o Device Care: Configurações > Apps > Device Care > Desativar, se esse botão estiver disponível.\n\nSe não estiver, um computador com ADB pode desativá-lo só para o seu usuário (dá para reativar):</string>
     <string name="motorola_tip_commands">adb shell pm disable-user --user 0 com.motorola.batterycare\n\nPara desfazer:\nadb shell pm enable com.motorola.batterycare</string>
     <string name="motorola_tip_note">Isso vem de relatos de outros usuários e do celular Motorola do próprio desenvolvedor, onde resolveu o problema. Pode não valer para o seu modelo, e desativar o Device Care pode esconder algumas opções de bateria da Motorola. O Joule Arc não muda nada sozinho.</string>
-    <string name="dialog_close">Fechar</string>
     <string name="settings_protection">Proteção do app</string>
     <string name="settings_protection_sub">Permita que o Joule Arc rode sem restrição de bateria para o monitoramento e os lembretes continuarem funcionando</string>
     <string name="settings_protection_on">Já roda sem restrição de bateria</string>
@@ -303,7 +302,6 @@
     <string name="update_alerts_on">Ligados: um aviso aparece quando sai versão nova</string>
     <string name="update_alerts_snoozed">Pausados até %1$s</string>
     <string name="update_alerts_normal">Avisar normalmente</string>
-    <string name="update_dialog_cancel">Cancelar</string>
     <string name="settings_persistent">Notificação persistente</string>
     <string name="settings_persistent_sub">Mostra o monitor na barra de notificações e o mantém rodando em segundo plano. Se você desligar, a notificação some e o monitoramento, o histórico, os lembretes, o bloco e o widget só funcionam com o app aberto.</string>
     <string name="settings_export">Exportar dados</string>

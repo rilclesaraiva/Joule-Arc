@@ -238,7 +238,6 @@
     <string name="motorola_tip_intro">En algunos teléfonos Motorola, la app Device Care (com.motorola.batterycare) cierra apps cada hora en punto, según se ha reportado, incluso con la batería sin restricciones. Si la notificación persistente desaparece sola, prueba desactivar Device Care: Ajustes > Apps > Device Care > Desactivar, si ese botón está disponible.\n\nSi no lo está, un computador con ADB puede desactivarla solo para tu usuario (se puede volver a activar):</string>
     <string name="motorola_tip_commands">adb shell pm disable-user --user 0 com.motorola.batterycare\n\nPara deshacer:\nadb shell pm enable com.motorola.batterycare</string>
     <string name="motorola_tip_note">Esto viene de reportes de otros usuarios y del propio teléfono Motorola del desarrollador, donde resolvió el problema. Puede no aplicarse a tu modelo, y desactivar Device Care puede ocultar algunas opciones de batería de Motorola. Joule Arc no cambia nada por sí solo.</string>
-    <string name="dialog_close">Cerrar</string>
     <string name="settings_protection">Protección de la app</string>
     <string name="settings_protection_sub">Permite que Joule Arc funcione sin restricciones de batería para que el monitoreo y los recordatorios sigan funcionando</string>
     <string name="settings_protection_on">Ya funciona sin restricciones de batería</string>
@@ -303,7 +302,6 @@
     <string name="update_alerts_on">Activados: aparece un aviso cuando sale una versión nueva</string>
     <string name="update_alerts_snoozed">En pausa hasta el %1$s</string>
     <string name="update_alerts_normal">Avisar normalmente</string>
-    <string name="update_dialog_cancel">Cancelar</string>
     <string name="settings_persistent">Notificación permanente</string>
     <string name="settings_persistent_sub">Muestra el monitor en el panel de notificaciones y lo mantiene activo en segundo plano. Si la desactivas, la notificación desaparece y el monitoreo, el historial, los recordatorios, el mosaico y el widget solo funcionan mientras la app está abierta.</string>
     <string name="settings_export">Exportar datos</string>
