@@ -100,6 +100,7 @@ Detalhes e decisões em [`ARCHITECTURE.md`](ARCHITECTURE.md): **ler antes de mex
   repositório do projeto" com link para o repo.
 
 ## Contexto atual
-- Foco: vistoria em aparelho real da home única (v0.1, ainda sem release). Já vistoriada pelo mantenedor: funciona; corrigidos layout estável, rolagem, escala do medidor, AMOLED, aviso âmbar com atraso.
-- Pendentes: revisar as páginas legais antes do release público.
-- Problemas conhecidos: nada vistoriado num aparelho real ainda. O CI passa (testes + release com R8); a sessão não compila localmente (sem acesso ao Google Maven), então o CI é a prova do build.
+- Foco: v0.2.0 publicada (13/11/2026). Na `main`, em vistoria no aparelho real (build do CI): paleta própria tirada do ícone, com a opção "Usar cores do sistema" (desligada por padrão); notificação do monitor antes de carregar os arquivos; log do serviço no export (`serviceStarts`, `processExits`); dica só para Motorola; painéis pequenos que abrem na própria página. Próximo release calculado pelo [Unreleased]: v0.3.0 (só com confirmação do mantenedor).
+- Resolvido: o monitor parava na hora cheia no Motorola do mantenedor porque o app Device Care (`com.motorola.batterycare`) matava o app (`[KILL UID] Foreground kill`); desativado por ele em 04/12/2026. Export de 18/12/2026: 0,7% do tempo sem amostras (4 lacunas falsas de madrugada, em 05/12) e nenhuma morte desde 02/12.
+- Pendentes: o limiar de lacuna do histórico (30 min) marca lacunas falsas quando o nível não muda com a tela apagada; o recorde de corrente de descarga pode ser sujo por um pico na hora em que o carregador desconecta (7.412 mA em 05/12/2026); revisar as páginas legais antes do próximo release.
+- Problemas conhecidos: a sessão não compila localmente (sem acesso ao Google Maven), então o CI é a prova do build; nada que a IA fez foi testado em aparelho, só o mantenedor vistoria.
