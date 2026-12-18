@@ -29,6 +29,7 @@ import com.joulearc.app.data.DeviceInfo
 import com.joulearc.app.data.LevelHistoryRepository
 import com.joulearc.app.data.PowerSource
 import com.joulearc.app.data.PowerState
+import com.joulearc.app.data.isSteadyConnection
 import com.joulearc.app.data.ServiceDiagnostics
 import com.joulearc.app.data.SessionRepository
 import com.joulearc.app.data.SettingsRepository
@@ -185,13 +186,14 @@ class MonitorService : Service() {
         val snapshot = reader.read() ?: return
         // Picks up a change of the persistent notification setting while the service runs.
         applyNotificationSetting(snapshot)
+        val previous = lastSnapshot
         lastSnapshot = snapshot
         BatteryRepository.publish(snapshot)
         BatteryRepository.publishEstimate(estimator.update(snapshot))
         BatteryRepository.publishCapacity(estimator.capacityMah)
         SessionRepository.onSnapshot(snapshot)
         LevelHistoryRepository.onSnapshot(snapshot)
-        SettingsRepository.recordCurrent(snapshot)
+        if (isSteadyConnection(previous, snapshot)) SettingsRepository.recordCurrent(snapshot)
         checkAlerts(snapshot)
 
         val title = notificationTitle(snapshot)

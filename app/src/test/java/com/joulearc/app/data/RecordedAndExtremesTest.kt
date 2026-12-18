@@ -30,6 +30,16 @@ class RecordedAndExtremesTest {
         assertEquals(1900, e.maxDrainMw)
     }
 
+    @Test fun readingAtPlugAndUnplugIsNotSteady() {
+        val charging = snap(0)
+        val onBattery = snap(1, status = ChargeStatus.DISCHARGING, source = PowerSource.BATTERY)
+        assertEquals(true, isSteadyConnection(null, charging))
+        assertEquals(true, isSteadyConnection(charging, snap(2)))
+        assertEquals(true, isSteadyConnection(onBattery, snap(3, status = ChargeStatus.DISCHARGING, source = PowerSource.BATTERY)))
+        assertEquals(false, isSteadyConnection(charging, onBattery))
+        assertEquals(false, isSteadyConnection(onBattery, charging))
+    }
+
     @Test fun drainNotTrackedWhileCharging() {
         assertNull(ReadingExtremes().update(snap(0)).maxDrainMw)
     }

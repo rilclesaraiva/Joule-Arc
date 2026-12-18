@@ -82,3 +82,11 @@ data class BatterySnapshot(
             (chargerMaxVoltageMv.toLong() * chargerMaxCurrentMa / 1000L).toInt()
         } else null
 }
+
+/**
+ * False for the reading taken right as a charger was plugged in or out: its current and voltage
+ * are a transient (a spike of several amperes for a moment), so records and extremes skip it.
+ * True when there is no earlier reading (the first one after the app starts).
+ */
+fun isSteadyConnection(previous: BatterySnapshot?, current: BatterySnapshot): Boolean =
+    previous == null || (previous.source == PowerSource.BATTERY) == (current.source == PowerSource.BATTERY)

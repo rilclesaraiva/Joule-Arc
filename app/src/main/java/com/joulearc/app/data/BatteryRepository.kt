@@ -24,8 +24,9 @@ object BatteryRepository {
     val uiVisible: StateFlow<Boolean> = _uiVisible.asStateFlow()
 
     fun publish(value: BatterySnapshot) {
+        val previous = _snapshot.value
         _snapshot.value = value
-        _extremes.value = _extremes.value.update(value)
+        if (isSteadyConnection(previous, value)) _extremes.value = _extremes.value.update(value)
     }
 
     fun publishEstimate(value: ChargeEstimate?) {

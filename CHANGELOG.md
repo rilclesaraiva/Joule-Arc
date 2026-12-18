@@ -29,6 +29,8 @@
 - Privacy policy: the list of links that open in the browser now matches the app (developer profile, changelog and license were missing).
 
 ### Fixed
+- The highest/lowest current records and the min/max readings no longer take the spike of the reading taken at the instant a charger is plugged in or out (a loose cable once recorded a false 7.4 A drain record). A record already polluted stays until you reset the records in Settings.
+- The export no longer lists as a gap a short silence in which the battery level did not change while the phone slept (the monitor was running; it just had nothing to record).
 - Settings and History keep their scroll position when you open About or a session and come back.
 - Long one-word values in the reading tiles ("Discharging") no longer break in the middle of the word; the text shrinks to fit.
 - The health details and the device sheet still told the user to set the device capacity in Settings, a field that no longer exists. The texts now describe the system-reported reference. The manufacturer capacity is labeled "theoretical" instead of "assumed".

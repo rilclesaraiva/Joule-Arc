@@ -90,4 +90,17 @@ class LevelChartsTest {
         val gaps = sampleGaps(listOf(at(0), at(10 * min), at(20 * min), at(200 * min), at(210 * min)))
         assertEquals(listOf(20 * min to 200 * min), gaps)
     }
+
+    @Test fun silenceWithTheSameLevelIsNotAGapUntilItIsVeryLong() {
+        fun at(t: Long, level: Int, plugged: Boolean = false) = LevelSample(t, level, plugged = plugged)
+        val min = 60_000L
+        // 40 min asleep with the level unchanged: not a gap.
+        assertEquals(emptyList<Pair<Long, Long>>(), sampleGaps(listOf(at(0, 67), at(40 * min, 67))))
+        // The level moved across the silence: a gap.
+        assertEquals(listOf(0L to 40 * min), sampleGaps(listOf(at(0, 67), at(40 * min, 66))))
+        // The charger changed across it: a gap.
+        assertEquals(listOf(0L to 40 * min), sampleGaps(listOf(at(0, 67), at(40 * min, 67, plugged = true))))
+        // Same level for over three hours: a gap.
+        assertEquals(listOf(0L to 200 * min), sampleGaps(listOf(at(0, 67), at(200 * min, 67))))
+    }
 }

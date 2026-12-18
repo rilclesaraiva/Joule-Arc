@@ -93,9 +93,24 @@ fun lastFullCharge(samples: List<LevelSample>): Long? {
     return samples[i].timeMs
 }
 
-/** The service samples at least every 10 minutes, so a longer silence means it was not running. */
+/**
+ * A silence longer than this may mean the service was not running. But while the phone sleeps
+ * the service waits for the next battery change, and with the screen off the level can stay put
+ * for a long time, so a silence only counts as a gap when something changed across it (level or
+ * charger), or when it lasted longer than [SAMPLE_GAP_SAME_LEVEL_MS].
+ */
 const val SAMPLE_GAP_MS = 30 * 60_000L
 
-/** Stretches without level samples longer than [SAMPLE_GAP_MS], as (from, to) pairs. */
-fun sampleGaps(samples: List<LevelSample>, minMs: Long = SAMPLE_GAP_MS): List<Pair<Long, Long>> =
-    samples.zipWithNext().filter { (a, b) -> b.timeMs - a.timeMs > minMs }.map { (a, b) -> a.timeMs to b.timeMs }
+/** A silence this long with the same level and charger state still counts as a gap. */
+const val SAMPLE_GAP_SAME_LEVEL_MS = 3 * 60 * 60_000L
+
+/** Stretches without level samples that look like the service was not running, as (from, to) pairs. */
+fun sampleGaps(
+    samples: List<LevelSample>,
+    minMs: Long = SAMPLE_GAP_MS,
+    sameLevelMs: Long = SAMPLE_GAP_SAME_LEVEL_MS,
+): List<Pair<Long, Long>> =
+    samples.zipWithNext().filter { (a, b) ->
+        val silence = b.timeMs - a.timeMs
+        silence > minMs && (a.level != b.level || a.plugged != b.plugged || silence > sameLevelMs)
+    }.map { (a, b) -> a.timeMs to b.timeMs }
