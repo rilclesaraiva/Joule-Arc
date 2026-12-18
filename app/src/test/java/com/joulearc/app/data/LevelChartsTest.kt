@@ -87,8 +87,8 @@ class LevelChartsTest {
     @Test fun sampleGapsListOnlyLongSilences() {
         fun at(t: Long) = LevelSample(t, 50, plugged = false)
         val min = 60_000L
-        val gaps = sampleGaps(listOf(at(0), at(10 * min), at(20 * min), at(200 * min), at(210 * min)))
-        assertEquals(listOf(20 * min to 200 * min), gaps)
+        val gaps = sampleGaps(listOf(at(0), at(10 * min), at(20 * min), at(300 * min), at(310 * min)))
+        assertEquals(listOf(20 * min to 300 * min), gaps)
     }
 
     @Test fun silenceWithTheSameLevelIsNotAGapUntilItIsVeryLong() {
